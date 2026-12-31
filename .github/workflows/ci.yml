@@ -1,0 +1,41 @@
+name: CI Kontrolü
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+
+jobs:
+  kalite-ve-build:
+    name: Lint, Tip Kontrolü, Test ve Build
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Depoyu indir
+        uses: actions/checkout@v4
+
+      - name: Node.js kur
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Bağımlılıkları yükle
+        run: |
+          if [ -f package-lock.json ]; then
+            npm ci
+          else
+            npm install
+          fi
+
+      - name: ESLint kontrolü
+        run: npm run lint
+
+      - name: TypeScript tip kontrolü
+        run: npm run typecheck
+
+      - name: Birim testleri çalıştır
+        run: npm test
+
+      - name: Production build al
+        run: npm run build

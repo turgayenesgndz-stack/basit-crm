@@ -1,0 +1,36 @@
+name: Veritabanı Şemasını Güncelle (Neon)
+
+on:
+  workflow_dispatch:
+
+jobs:
+  db-push:
+    name: Neon PostgreSQL Migration
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Depoyu indir
+        uses: actions/checkout@v4
+
+      - name: Node.js kur
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Bağımlılıkları yükle
+        run: |
+          if [ -f package-lock.json ]; then
+            npm ci
+          else
+            npm install
+          fi
+
+      - name: Drizzle şemasını Neon veritabanına uygula
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: |
+          if [ -z "$DATABASE_URL" ]; then
+            echo "DATABASE_URL secret tanımlı değil. GitHub Repo > Settings > Secrets > Actions bölümünden ekleyin."
+            exit 1
+          fi
+          npx drizzle-kit push --force
